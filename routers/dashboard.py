@@ -1,0 +1,50 @@
+from typing import Annotated
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    Request,
+    status,
+)
+
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
+
+# Import's Locales
+from utils.auth import CurrentUser
+from utils.database import get_db
+
+
+# Instancia de las rutas
+router = APIRouter()
+# Configurar motor de plantillas
+templates = Jinja2Templates(directory="templates")
+
+
+# ----------------------------------------------------------------------
+# Muestra el Dashboard
+@router.get(
+    "/",
+    name="dashboard",
+    response_class=HTMLResponse,
+    status_code=status.HTTP_200_OK,
+    tags=["Dashboard"],
+    include_in_schema=False,
+)
+def dashboard(
+    request: Request,
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+):
+    data = "get_dashboard_stats(db)"
+    return templates.TemplateResponse(
+        "dashboard/dashboard.html",
+        {
+            "request": request,
+            "user": current_user,
+            "data": data,
+        },
+    )
+
+
